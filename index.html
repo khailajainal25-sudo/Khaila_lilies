@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LupaHelp — Your Guide to Land, Property &amp; Surveying (Philippines / BARMM)</title>
+<style>
+  :root{
+    --ink:#1d2a2e; --muted:#5b6b70; --sand:#f5efe3; --paper:#fffdf8;
+    --teal:#0f6b6b; --teal-2:#0b4f4f; --teal-soft:#e2f0ee;
+    --clay:#b5562f; --clay-soft:#f8e7de; --gold:#c99a2e; --line:#e4dccb;
+    --radius:16px; --shadow:0 3px 14px rgba(29,42,46,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--sand);line-height:1.6;font-size:16px;min-height:100vh;display:flex;flex-direction:column}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25;margin:0 0 .45em}
+  a{color:var(--teal)}
+  button{font-family:inherit}
+
+  /* Top bar */
+  .top{background:var(--teal-2);color:#fff}
+  .top .in{max-width:860px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:10px}
+  .brand{font-family:Georgia,serif;font-weight:700;font-size:1.25rem;cursor:pointer;margin-right:auto;color:#fff;background:none;border:none;padding:0}
+  .brand span{color:#f2b48f}
+  .topbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 13px;font-size:.85rem;font-weight:600;cursor:pointer}
+  .topbtn:hover{background:rgba(255,255,255,.22)}
+
+  main{flex:1;max-width:860px;width:100%;margin:0 auto;padding:22px 20px 50px}
+
+  /* Breadcrumb */
+  .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);margin-bottom:14px;min-height:22px}
+  .crumbs button{background:none;border:none;color:var(--teal);font-weight:600;cursor:pointer;padding:0;font-size:.85rem}
+  .back{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:700;color:var(--ink);cursor:pointer;font-size:.85rem;margin-right:6px}
+
+  /* View animation */
+  #view{animation:in .35s ease}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .hello{background:linear-gradient(150deg,var(--teal-2),var(--teal) 65%,#2e8b7f);color:#fff;border-radius:22px;padding:30px 26px;margin-bottom:22px;box-shadow:var(--shadow)}
+  .hello h1{font-size:clamp(1.6rem,4.5vw,2.3rem)}
+  .hello p{margin:0;opacity:.92;max-width:560px}
+
+  .q{font-family:Georgia,serif;font-size:1.35rem;margin:6px 0 14px}
+  .sub{color:var(--muted);margin:-6px 0 18px}
+
+  /* Option cards */
+  .opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .opt{display:flex;gap:14px;align-items:flex-start;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:16px;cursor:pointer;box-shadow:var(--shadow);transition:.15s;color:var(--ink);font-size:.95rem}
+  .opt:hover{border-color:var(--teal);transform:translateY(-2px)}
+  .opt .ic{font-size:1.7rem;line-height:1;flex-shrink:0;width:44px;height:44px;border-radius:12px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center}
+  .opt b{display:block;font-size:1.02rem;margin-bottom:2px}
+  .opt small{color:var(--muted);line-height:1.4;display:block}
+
+  /* Content */
+  .box{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-bottom:16px}
+  .box h2{font-size:1.5rem}
+  .box h3{font-size:1.08rem;margin-top:1.1em}
+  .law{font-size:.85rem;color:var(--muted);background:var(--sand);display:inline-block;padding:4px 10px;border-radius:8px;margin-top:4px}
+  .note{background:var(--teal-soft);border-radius:10px;padding:13px 15px;margin:14px 0;font-size:.95rem}
+  .warn{background:#fff4e0;border-left:4px solid var(--gold);border-radius:8px;padding:13px 15px;margin:14px 0;font-size:.95rem}
+  .tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--teal-soft);color:var(--teal-2);margin:0 4px 6px 0}
+  .tag.barmm{background:#fbefd3;color:#7a5a10}.tag.free{background:#e4f3e1;color:#2f6b25}
+
+  .steps{list-style:none;counter-reset:s;padding:0;margin:14px 0 0}
+  .steps li{counter-increment:s;position:relative;padding:0 0 20px 50px;border-left:2px dashed var(--line);margin-left:17px}
+  .steps li:last-child{border-left-color:transparent;padding-bottom:4px}
+  .steps li::before{content:counter(s);position:absolute;left:-18px;top:-2px;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .steps li strong{display:block}
+  .where{font-size:.83rem;color:var(--clay);font-weight:700;display:block}
+
+  .mini{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:10px}
+  .mini .c{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .mini .c h4{margin:0 0 4px;font-size:.98rem}
+  .mini .c p{margin:0;font-size:.9rem}
+
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:10px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--teal-2);color:#fff;font-weight:600}
+  .tw{overflow-x:auto;border-radius:10px;border:1px solid var(--line)}
+
+  /* Related suggestions */
+  .related{margin-top:22px}
+  .related h3{font-family:inherit;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+  .sugs{display:flex;flex-direction:column;gap:8px}
+  .sug{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 15px;cursor:pointer;font-size:.95rem;color:var(--ink);font-weight:600}
+  .sug:hover{border-color:var(--clay);background:var(--clay-soft)}
+  .sug::after{content:"→";color:var(--clay);font-weight:700}
+
+  /* Did you know */
+  .tip{display:flex;gap:12px;background:var(--paper);border:1px dashed var(--clay);border-radius:12px;padding:13px 15px;margin-top:18px;font-size:.92rem}
+  .tip b{color:var(--clay)}
+
+  /* Filters / search */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-weight:600;font-size:.86rem;cursor:pointer;color:var(--ink)}
+  .chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  input[type=search],.add input{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:.95rem;background:#fff}
+  input:focus{outline:none;border-color:var(--teal)}
+
+  .checklist label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:.95rem}
+  .checklist input{margin-top:4px;accent-color:var(--teal);width:18px;height:18px;flex-shrink:0}
+  .progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+  .progress div{height:100%;background:var(--teal);transition:width .3s}
+
+  .add{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:14px}
+  .add .full{grid-column:1/-1}
+  .btn{background:var(--teal);color:#fff;border:none;border-radius:12px;padding:11px;font-weight:700;cursor:pointer;font-size:.95rem}
+  .del{background:none;border:none;color:var(--clay);font-weight:700;cursor:pointer;font-size:.83rem;padding:0;margin-top:6px}
+
+  .search-home{margin-top:22px}
+  .results{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+
+  footer{font-size:.8rem;color:var(--muted);text-align:center;padding:18px 20px 26px;max-width:760px;margin:0 auto}
+  @media(max-width:560px){.box{padding:18px}.hello{padding:24px 20px}}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="in">
+  <button class="brand" onclick="go('home')">Lupa<span>Help</span></button>
+  <button class="topbtn" onclick="go('agencies')">🏛 Offices</button>
+  <button class="topbtn" onclick="go('learn')">💡 FAQs</button>
+</div></div>
+
+<main>
+  <div class="crumbs" id="crumbs"></div>
+  <div id="view"></div>
+</main>
+
+<footer>General legal information only, not legal advice. Laws, fees and procedures change, so confirm with the agency concerned or a lawyer before acting.</footer>
+
+<script>
+/* ===================== helpers ===================== */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opt=(id,ic,t,s)=>`<button class="opt" onclick="go('${id}')"><span class="ic">${ic}</span><span><b>${t}</b><small>${s||''}</small></span></button>`;
+const steps=a=>'<ol class="steps">'+a.map(s=>`<li><strong>${s[0]}</strong>${s[1]?`<span class="where">${s[1]}</span>`:''}${s[2]||''}</li>`).join('')+'</ol>';
+
+/* ===================== VIEWS ===================== */
+/* Each view: t = title (for crumbs/search), p = parent, h = html, r = related view ids, tip = did-you-know, k = search keywords */
+const V={
+
+home:{t:"Home",h:()=>`
+  <div class="hello"><h1>Hello! 👋 What brings you here today?</h1>
+  <p>Tell us what you're trying to do and we'll guide you step by step, showing only what you need.</p></div>
+  <p class="q">I am…</p>
+  <div class="opts">
+    ${opt('problem','⚠️','Having a problem with my property','Boundary, squatters, heirs, fake title…')}
+    ${opt('register','📜','Wanting to title or register land','Buying, inheriting, or untitled land')}
+    ${opt('ge','📐','Looking for a geodetic engineer','Survey, relocation, subdivision')}
+    ${opt('buying','🏡','Planning to buy land','How not to get scammed')}
+    ${opt('agencies','🏛','Looking for the right office','Who handles what')}
+    ${opt('learn','💡','Just curious about my rights','Quick answers to common questions')}
+  </div>
+  <div class="search-home"><input type="search" id="homeSearch" placeholder="🔎 Or type a question: e.g. lost title, tax declaration, CLOA…" oninput="homeSearch(this.value)"><div class="results" id="homeResults"></div></div>`,
+  tip:"In BARMM (including Tawi-Tawi), land matters handled by DENR elsewhere go to the <b>Ministry of Environment, Natural Resources and Energy (MENRE)</b>."},
+
+/* ---------- PROBLEMS ---------- */
+problem:{t:"Property problems",p:"home",h:()=>`
+  <p class="q">What kind of problem are you facing?</p>
+  <div class="opts">
+    ${opt('pb-boundary','🧱','A neighbor is on my land','Fence, house or crops past my boundary')}
+    ${opt('pb-occupant','🚪','Someone won\'t leave','Squatter, ex-tenant, relative')}
+    ${opt('pb-fake','🕵️','Fake title or forged deed','Someone sold my land, or I doubt a title')}
+    ${opt('pb-heirs','👪','Heirs can\'t agree','Dividing inherited land')}
+    ${opt('pb-double','🔁','Sold twice / overlapping titles','Two buyers or two titles, one land')}
+    ${opt('pb-farm','🌾','Farm, tenant or CLOA issue','Agrarian disputes')}
+    ${opt('pb-ancestral','🌿','Ancestral domain conflict','IP / community land claims')}
+    ${opt('pb-developer','🏘','Developer won\'t give my title','Subdivision or condo')}
+    ${opt('pb-coastal','🌊','Coastal / stilt house land','Foreshore, shoreline, mangroves')}
+  </div>`,r:['barangay','court','pao'],
+  tip:"Most disputes between people in the same city or municipality must pass through <b>barangay conciliation</b> first, or the court may dismiss the case."},
+
+'pb-boundary':{t:"Neighbor is on my land",p:"problem",k:"encroachment fence boundary mohon",h:()=>`
+  <div class="box"><h2>🧱 A neighbor is on my land</h2>
+  <p>Encroachment happens when a structure, fence or crops extend past your boundary. Boundary markers (mohons) can also be moved or lost.</p>
+  ${steps([["Find out where the true boundary is","Licensed Geodetic Engineer","A relocation survey based on your title's technical description shows exactly where the line is."],["Talk to your neighbor with the survey","","Many cases end here once both sides see the plan."],["Go to barangay conciliation","Barangay Lupon","File a complaint. If no settlement is reached, you get a Certificate to File Action."],["File in court if needed","MTC or RTC (depends on assessed value)","Usually accion reivindicatoria (recover ownership) or accion publiciana (recover possession)."]])}
+  <h3>What if they built in good faith?</h3><p>If the neighbor honestly believed the land was theirs, you may choose to buy the structure, or make them buy the land or pay rent (Civil Code Art. 448). If they built in bad faith, you can demand its removal.</p>
+  <span class="law">Civil Code Arts. 434, 448–456 · RA 7160</span></div>`,r:['ge-need','barangay','court','pb-occupant']},
+
+'pb-occupant':{t:"Someone won't leave",p:"problem",k:"squatter ejectment unlawful detainer forcible entry tenant",h:()=>`
+  <div class="box"><h2>🚪 Someone won't leave my property</h2>
+  <p>Which case applies depends on <b>how</b> they entered and <b>how long</b> it has been.</p>
+  <div class="mini">
+    <div class="c"><h4>Forcible entry</h4><p>They entered by force, threat, strategy or stealth. File within <b>1 year</b> of entry (or of discovery, for stealth).</p></div>
+    <div class="c"><h4>Unlawful detainer</h4><p>They were allowed in (tenant, relative) but refused to leave. File within <b>1 year</b> of the last demand to vacate.</p></div>
+    <div class="c"><h4>Over 1 year</h4><p>File accion publiciana (possession) or reivindicatoria (ownership) instead.</p></div>
+  </div>
+  ${steps([["Send a written demand to vacate","","Keep proof of receipt. It starts the 1-year count for unlawful detainer."],["Barangay conciliation","Barangay Lupon"],["File the ejectment case","Municipal Trial Court","Ejectment follows summary procedure, so it's faster than ordinary cases."]])}
+  <div class="warn">Don't forcibly remove occupants or destroy their belongings yourself. You could face criminal or civil liability.</div>
+  <span class="law">Rules of Court, Rule 70</span></div>`,r:['barangay','court','pao']},
+
+'pb-fake':{t:"Fake title or forged deed",p:"problem",k:"forged fake title falsification fraud",h:()=>`
+  <div class="box"><h2>🕵️ Fake title or forged deed</h2>
+  ${steps([["Get a certified true copy (CTC) now","Registry of Deeds / LRA eSerbisyo","Compare it with your owner's duplicate: title number, owner, technical description, annotations."],["Protect the title","Registry of Deeds","File an <b>adverse claim</b>. If you've already gone to court, annotate a <b>notice of lis pendens</b>."],["Report the crime","NBI or PNP","Falsification of public documents, estafa."],["File a civil case with a lawyer","Regional Trial Court","Annulment or cancellation of title, or reconveyance."]])}
+  <h3>Signs a title may be fake</h3><p>The title number or paper doesn't match RD records, the technical description doesn't match the lot, the owner's name isn't in the Assessor's records, or the seller is in a hurry and can't show the original.</p>
+  <span class="law">PD 1529 Secs. 70, 76 · Revised Penal Code Arts. 171–172, 315</span></div>`,r:['check-title','pao','buying']},
+
+'pb-heirs':{t:"Heirs can't agree",p:"problem",k:"inheritance heirs partition estate mirath muslim",h:()=>`
+  <div class="box"><h2>👪 Heirs can't agree on inherited land</h2>
+  <p>Until the estate is divided, all heirs co-own the property. One heir can sell <b>only their own share</b>, not the whole land.</p>
+  <div class="mini">
+    <div class="c"><h4>Everyone agrees</h4><p>Extrajudicial Settlement of Estate, notarized and published once a week for 3 weeks.</p></div>
+    <div class="c"><h4>No agreement</h4><p>Judicial partition in the RTC, after trying mediation.</p></div>
+    <div class="c"><h4>Muslim families</h4><p>Shares follow PD 1083 (Code of Muslim Personal Laws). Cases go to the Shari'a Circuit or District Court.</p></div>
+  </div>
+  ${steps([["List all heirs and gather documents","","Death certificate, title or tax declaration, birth and marriage certificates."],["Try mediation","Barangay / Agama Arbitration Council / family elders"],["Settle or file for partition","Notary or Court"],["Pay estate tax and transfer","BIR → Treasurer → Registry of Deeds"]])}
+  <span class="law">Civil Code Arts. 494, 777–1105 · Rule 74 · PD 1083</span></div>`,r:['reg-inherit','sharia','ge-need']},
+
+'pb-double':{t:"Sold twice / overlapping titles",p:"problem",k:"double sale overlapping titles",h:()=>`
+  <div class="box"><h2>🔁 Sold twice or overlapping titles</h2>
+  <p>When the same property is sold to two buyers (Civil Code Art. 1544):</p>
+  <div class="mini">
+    <div class="c"><h4>1st priority</h4><p>The buyer who <b>registered first in good faith</b>.</p></div>
+    <div class="c"><h4>2nd</h4><p>If no one registered, the buyer who <b>took possession first</b> in good faith.</p></div>
+    <div class="c"><h4>3rd</h4><p>If neither, the buyer with the <b>oldest title</b> (earliest deed) in good faith.</p></div>
+  </div>
+  <h3>Overlapping titles</h3><p>Get a verification survey from a GE and CTCs of both titles. Generally, the title issued earlier prevails, unless it's void. These cases need a lawyer and go to the RTC.</p>
+  <span class="law">Civil Code Art. 1544 · PD 1529</span></div>`,r:['check-title','ge-need','court']},
+
+'pb-farm':{t:"Farm, tenant or CLOA issue",p:"problem",k:"agrarian cloa tenant farm darab mafar",h:()=>`
+  <div class="box"><h2>🌾 Farm, tenant or CLOA issue</h2>
+  <p>Disputes about tenancy, leasehold, CARP coverage and CLOAs are <b>agrarian disputes</b>. Regular courts generally have no jurisdiction over them.</p>
+  ${steps([["Gather documents","","CLOA/EP, lease contract, receipts of shares or rentals, proof of cultivation."],["Go to the agrarian reform office","MAFAR (BARMM) or DAR (outside BARMM)","Ask for mediation by the agrarian reform officer."],["File with the adjudication board","DARAB or the BARMM counterpart"]])}
+  <span class="law">RA 6657 (CARL) as amended · RA 11953 (agrarian debt condonation)</span></div>`,r:['agencies','pao','pb-ancestral']},
+
+'pb-ancestral':{t:"Ancestral domain conflict",p:"problem",k:"ancestral domain indigenous ip cadt calt",h:()=>`
+  <div class="box"><h2>🌿 Ancestral domain conflict</h2>
+  <p>Indigenous cultural communities can secure Certificates of Ancestral Domain/Land Title (CADT/CALT). Customary law and traditional dispute resolution are recognized.</p>
+  ${steps([["Document the claim","","Elders' testimonies, genealogy, maps, burial grounds, old structures."],["Approach the IP agency","MIPA (BARMM) or NCIP (outside BARMM)"],["Use customary or agency dispute resolution","Elders / council of leaders, then the agency"]])}
+  <span class="law">RA 8371 (IPRA) · Bangsamoro Organic Law (RA 11054)</span></div>`,r:['agencies','pb-farm']},
+
+'pb-developer':{t:"Developer won't give title",p:"problem",k:"subdivision condo developer maceda hsac dhsud",h:()=>`
+  <div class="box"><h2>🏘 Developer won't give my title</h2>
+  <p>Subdivision and condo developers must deliver the title once the buyer has fully paid (PD 957).</p>
+  ${steps([["Send a formal demand letter","","Attach your contract and proof of full payment."],["File a complaint","DHSUD → Human Settlements Adjudication Commission (HSAC)"]])}
+  <h3>Paying in installments and can't continue?</h3><p>Under the <b>Maceda Law</b>, if you've paid at least 2 years you get a grace period, and on cancellation a cash surrender value of at least 50% of what you paid (plus 5% per year after 5 years). Below 2 years, you get a 60-day grace period.</p>
+  <span class="law">PD 957 · RA 6552 (Maceda Law)</span></div>`,r:['buying','pao']},
+
+'pb-coastal':{t:"Coastal / stilt house land",p:"problem",k:"foreshore coastal mangrove stilt badjao shore easement",h:()=>`
+  <div class="box"><h2>🌊 Coastal and stilt-house land</h2>
+  <p><b>Foreshore land</b> (between high and low tide), mangrove areas and the sea are <b>public domain</b>. They cannot be privately titled or sold, even if someone has a tax declaration.</p>
+  <div class="mini">
+    <div class="c"><h4>Legal easements</h4><p>Along shores and rivers: 3 m (urban), 20 m (agricultural), 40 m (forest) must stay open for public use (Water Code Art. 51).</p></div>
+    <div class="c"><h4>Your option</h4><p>Apply for a <b>Foreshore Lease Agreement</b> or other tenure instrument with MENRE (BARMM) or DENR.</p></div>
+    <div class="c"><h4>Be careful</h4><p>Don't buy "rights" to foreshore or mangrove land. The seller can't legally transfer ownership.</p></div>
+  </div>
+  <span class="law">CA 141 (Public Land Act) · PD 1067 (Water Code) · PD 705</span></div>`,r:['reg-untitled','buying','agencies']},
+
+/* ---------- REGISTRATION ---------- */
+register:{t:"Land registration",p:"home",h:()=>`
+  <p class="q">Which describes your situation?</p>
+  <div class="opts">
+    ${opt('reg-buy','🤝','I bought (or will buy) titled land','Transfer the title to my name')}
+    ${opt('reg-untitled','🗺','My land has no title yet','Only a tax declaration or nothing')}
+    ${opt('reg-inherit','👪','I inherited land','From a parent or relative')}
+    ${opt('check-title','🔍','Not sure if it\'s titled','How to find out')}
+  </div>`,r:['checklist','ge-need','tax-dec'],
+  tip:"A <b>tax declaration is not a title.</b> It's evidence that you claim the land, but only an OCT/TCT is conclusive proof of ownership."},
+
+'check-title':{t:"Is my land titled?",p:"register",k:"verify title certified true copy registry of deeds",h:()=>`
+  <div class="box"><h2>🔍 How to check if land is titled</h2>
+  ${steps([["Ask the Registry of Deeds","Registry of Deeds (province/city)","Request a certified true copy using the title number, or a certification that no title exists for that owner or lot."],["Check online","LRA eSerbisyo","You can request CTCs of titles online."],["Check the tax declaration history","Assessor's Office","Old declarations sometimes note the title number (TCT/OCT No.)."],["Check land classification","MENRE (BARMM) / CENRO","Confirms whether untitled land is alienable &amp; disposable, so it can be titled at all."]])}
+  <h3>What to look at on a title</h3><p>Registered owner, lot and survey number, area, technical description, and the <b>memorandum of encumbrances</b> at the back (mortgages, adverse claims, lis pendens).</p></div>`,r:['reg-untitled','reg-buy','pb-fake']},
+
+'reg-buy':{t:"Transferring titled land",p:"register",k:"deed of sale transfer capital gains tax ecar",h:()=>`
+  <div class="box"><h2>🤝 Transferring a titled property</h2>
+  ${steps([["Due diligence","Registry of Deeds · Assessor · Barangay","Verify the title and tax payments, and visit the land."],["Relocation survey","Licensed Geodetic Engineer"],["Notarized Deed of Absolute Sale","Notary public","Both spouses sign for conjugal property."],["Pay BIR taxes","BIR Revenue District Office","Capital Gains Tax 6% (within 30 days) + Documentary Stamp Tax 1.5% (by the 5th of the next month), based on the higher of price or zonal value. Get the <b>eCAR</b>."],["Transfer tax &amp; tax clearance","Treasurer's Office","Up to 0.5% (province) / 0.75% (city)."],["Register the deed","Registry of Deeds","A new TCT is issued in your name."],["Update the tax declaration","Assessor's Office"]])}</div>`,r:['buying','checklist','fees']},
+
+'reg-untitled':{t:"Untitled land",p:"register",k:"untitled free patent judicial confirmation",h:()=>`
+  <p class="q">How is the land used, and how long has it been occupied?</p>
+  <p class="sub">Count your own possession plus that of anyone you got the land from (parents, previous owners).</p>
+  <div class="opts">
+    ${opt('reg-patent-res','🏠','Residential, 10+ years','Residential Free Patent (RA 10023)')}
+    ${opt('reg-patent-agri','🌱','Agricultural, 20+ years','Agricultural Free Patent (RA 11573)')}
+    ${opt('reg-court','⚖️','20+ years, but patent not possible','Judicial confirmation in court')}
+    ${opt('reg-short','⏳','Less than the required years','What you can do now')}
+    ${opt('pb-coastal','🌊','It\'s on the shore / foreshore','Special rules apply')}
+  </div>`,r:['ge-need','tax-dec','check-title']},
+
+'reg-patent-res':{t:"Residential Free Patent",p:"reg-untitled",k:"residential free patent ra 10023",h:()=>`
+  <div class="box"><h2>🏠 Residential Free Patent</h2>
+  <p>For Filipino citizens who have occupied <b>residential</b> alienable &amp; disposable land for at least <b>10 years</b>.</p>
+  <div class="tw"><table><tr><th>Location</th><th>Maximum area</th></tr>
+  <tr><td>Highly urbanized cities</td><td>200 sqm</td></tr><tr><td>Other cities</td><td>500 sqm</td></tr>
+  <tr><td>1st &amp; 2nd class municipalities</td><td>750 sqm</td></tr><tr><td>Other municipalities</td><td>1,000 sqm</td></tr></table></div>
+  ${steps([["Confirm the land is A&amp;D","MENRE PENRE/CENRE (BARMM) or CENRO"],["Survey and approved plan","Geodetic Engineer → Land Management Services"],["File the application","Environment office","Approved plan, tax declaration, tax receipts, affidavits of 2 neighbors, IDs."],["Posting and investigation","Barangay &amp; municipal hall"],["Approval → OCT","Registry of Deeds"]])}
+  <span class="law">RA 10023</span></div>`,r:['ge-need','checklist','reg-court']},
+
+'reg-patent-agri':{t:"Agricultural Free Patent",p:"reg-untitled",k:"agricultural free patent ra 11573 11231",h:()=>`
+  <div class="box"><h2>🌱 Agricultural Free Patent</h2>
+  <p>For natural-born Filipinos who own no more than <b>12 hectares</b> and have continuously occupied and cultivated A&amp;D agricultural land for at least <b>20 years</b>, with real property tax paid.</p>
+  ${steps([["A&amp;D certification","MENRE (BARMM) / CENRO"],["Approved survey plan","Geodetic Engineer"],["File the application with supporting documents","Environment office"],["Notice, posting and land investigation"],["Approval → OCT","Registry of Deeds"]])}
+  <div class="note">Under RA 11231, land under an agricultural free patent can be sold or mortgaged right after it's titled. The old 5-year restriction was removed.</div>
+  <span class="law">CA 141 as amended by RA 11573 &amp; RA 11231</span></div>`,r:['ge-need','checklist','reg-court']},
+
+'reg-court':{t:"Judicial confirmation",p:"reg-untitled",k:"judicial confirmation imperfect title rtc",h:()=>`
+  <div class="box"><h2>⚖️ Judicial confirmation of imperfect title</h2>
+  <p>For A&amp;D land up to 12 hectares possessed openly, continuously and as an owner for at least <b>20 years</b> before filing.</p>
+  ${steps([["Gather proof of possession","","Old tax declarations and receipts, deeds, photos, neighbors' testimony."],["A&amp;D certification and approved plan","Environment office + Geodetic Engineer","Under RA 11573, a signed certification from a government geodetic engineer can prove A&amp;D status."],["File a petition through a lawyer","Regional Trial Court of the province"],["Publication, notice and hearing","","Official Gazette and newspaper. Others may oppose."],["Decision → LRA decree → OCT"]])}
+  <span class="law">PD 1529 Sec. 14 as amended by RA 11573</span></div>`,r:['pao','ge-need','tax-dec']},
+
+'reg-short':{t:"Not enough years yet",p:"reg-untitled",k:"short possession",h:()=>`
+  <div class="box"><h2>⏳ Not enough years yet?</h2>
+  <p>You can still build a strong record for later.</p>
+  ${steps([["Declare the land for tax","Assessor's Office","Get a tax declaration in your name."],["Pay real property tax every year","Treasurer","Keep all receipts. They're key evidence later."],["Keep proof of possession","","Photos of improvements, barangay certification of residence, documents from previous occupants."],["Have it surveyed","Geodetic Engineer","Prevents boundary conflicts and is ready when you apply."]])}
+  <div class="note">You can count the possession of the person who transferred the land to you (tacking), so get a written deed or affidavit from them.</div></div>`,r:['tax-dec','ge-need','reg-untitled']},
+
+'reg-inherit':{t:"Inherited land",p:"register",k:"inherited estate tax extrajudicial settlement",h:()=>`
+  <div class="box"><h2>👪 Transferring inherited land</h2>
+  ${steps([["Settle the estate","Notary / Court","Extrajudicial settlement if all heirs agree, affidavit of self-adjudication for a sole heir, or judicial partition. Muslim families follow PD 1083 shares."],["Publish the settlement","Newspaper","Once a week for 3 consecutive weeks."],["Pay estate tax","BIR","6% of the net estate. Get the eCAR."],["Transfer tax and register","Treasurer → Registry of Deeds"],["Subdivide if heirs want separate titles","Geodetic Engineer"]])}</div>`,r:['pb-heirs','sharia','ge-need']},
+
+checklist:{t:"Document checklist",p:"register",h:()=>`
+  <div class="box"><h2>📋 My document checklist</h2><p>Tick what you already have. Your progress is saved on this device.</p>
+  <div class="progress"><div id="bar" style="width:0"></div></div><small id="pct" style="color:var(--muted)"></small>
+  <div class="checklist" id="ck"></div></div>`,r:['reg-buy','reg-untitled','fees'],after:initChecklist},
+
+fees:{t:"Taxes & fees",p:"register",k:"fees taxes cost capital gains dst transfer",h:()=>`
+  <div class="box"><h2>💰 Typical taxes and fees in a land sale</h2>
+  <div class="tw"><table><tr><th>Item</th><th>Rate</th><th>Who usually pays</th></tr>
+  <tr><td>Capital Gains Tax</td><td>6%</td><td>Seller</td></tr><tr><td>Documentary Stamp Tax</td><td>1.5%</td><td>Buyer (negotiable)</td></tr>
+  <tr><td>Transfer tax</td><td>up to 0.5% / 0.75%</td><td>Buyer</td></tr><tr><td>Registration fee</td><td>Graduated (LRA schedule)</td><td>Buyer</td></tr>
+  <tr><td>Notarial fee</td><td>~1–2% or fixed</td><td>Negotiable</td></tr></table></div>
+  <p style="font-size:.88rem;color:var(--muted)">Rates apply to the higher of the selling price, BIR zonal value or assessor's fair market value. Who pays is negotiable and should be written in the deed.</p></div>`,r:['reg-buy','buying']},
+
+buying:{t:"Planning to buy land",p:"home",k:"buy land scam due diligence",h:()=>`
+  <div class="box"><h2>🏡 Before you buy land</h2>
+  <p>These checks protect you from fake titles and from sellers who don't actually own the land.</p>
+  ${steps([["Get a CTC of the title yourself","Registry of Deeds","Don't rely only on a photocopy from the seller."],["Match the seller to the title","","Check their IDs. If the owner has died, all heirs must sign. If the owner is married, the spouse must sign."],["Check the land on the ground","Geodetic Engineer","A relocation survey confirms the lot really matches the title."],["Ask the neighbors and the barangay","","Who actually lives on it? Any disputes?"],["Check taxes","Treasurer","Unpaid real property tax stays with the land."],["Pay only against documents","","Use staged payments, and avoid paying in full before you receive the deed and owner's duplicate."]])}
+  <div class="warn"><b>Red flags:</b> a price far below market, a seller in a hurry, "rights only" sales of untitled or foreshore land, a special power of attorney from an owner abroad that you can't verify.</div></div>`,r:['check-title','pb-fake','fees','ge-need']},
+
+/* ---------- GE ---------- */
+ge:{t:"Find a geodetic engineer",p:"home",h:()=>`
+  <p class="q">What do you need a geodetic engineer for?</p>
+  <p class="sub">This helps you ask for the right kind of survey.</p>
+  <div class="opts">
+    ${opt('ge-relocation','📍','Find or restore my boundaries','Relocation survey')}
+    ${opt('ge-titling','📜','Title my land','Original / isolated survey for a patent')}
+    ${opt('ge-subdivide','✂️','Divide land among heirs or buyers','Subdivision survey')}
+    ${opt('ge-dispute','⚖️','Evidence for a dispute','Verification survey')}
+    ${opt('ge-find','🔎','I already know, just help me find one','Directory and tips')}
+  </div>`,r:['ge-verify','ge-need'],
+  tip:"Only a <b>PRC-licensed Geodetic Engineer</b> may sign and seal survey plans (RA 8560). A plan without a valid seal won't be accepted."},
+
+'ge-need':{t:"Do I need a GE?",p:"ge",k:"why survey geodetic engineer need",h:()=>`
+  <div class="box"><h2>📐 When do you need a geodetic engineer?</h2>
+  <div class="mini">
+    <div class="c"><h4>Buying land</h4><p>Confirm the lot matches the title.</p></div>
+    <div class="c"><h4>Titling</h4><p>An approved survey plan is required for patents and court confirmation.</p></div>
+    <div class="c"><h4>Boundary disputes</h4><p>The survey is your main evidence.</p></div>
+    <div class="c"><h4>Inheritance</h4><p>Subdividing so each heir gets a title.</p></div>
+    <div class="c"><h4>Building</h4><p>Making sure your structure is within your lot.</p></div>
+  </div></div>`,r:['ge','ge-verify','ge-find']},
+
+'ge-relocation':{t:"Relocation survey",p:"ge",k:"relocation survey mohon",h:()=>surveyView("📍 Relocation survey","The GE uses your title's technical description to find and re-plant the boundary corners (mohons) on the ground.",["Owner's duplicate title or CTC","Tax declaration","Approved survey plan or lot data computation, if available"],"Neighbors are usually notified so they can witness the corners. That helps prevent future disputes.")},
+'ge-titling':{t:"Survey for titling",p:"ge",k:"isolated survey titling patent",h:()=>surveyView("📜 Survey for titling","For untitled land, the GE conducts an original or isolated survey. The plan must then be verified and approved by MENRE-LMS (BARMM) or DENR-LMS before you can apply for a patent.",["Tax declaration","Proof of possession","Barangay certification","IDs, and consent of adjoining owners where required"],"Ask the GE whether the fee includes plan approval. It's often a separate cost and can take months.")},
+'ge-subdivide':{t:"Subdivision survey",p:"ge",k:"subdivision survey heirs partition",h:()=>surveyView("✂️ Subdivision survey","Splits one titled lot into several, so each portion can get its own title, for example for heirs or for partial sales.",["Title (CTC)","Settlement or deed showing how it's divided","Tax clearance","Sketch of the desired division agreed by all owners"],"Check local zoning rules on minimum lot size and road access before agreeing on the division.")},
+'ge-dispute':{t:"Survey for disputes",p:"ge",k:"verification survey dispute evidence",h:()=>surveyView("⚖️ Verification survey for a dispute","Checks whether structures or occupants are within, or outside, the titled boundaries. The GE can testify in barangay or court proceedings.",["Your title and the neighbor's title, if known","Any old survey plans","Photos of the disputed area"],"Courts may appoint a commissioner or order a joint survey. Ask your lawyer before commissioning one alone.")},
+
+'ge-verify':{t:"Checking a GE",p:"ge",k:"prc verify license red flags",h:()=>`
+  <div class="box"><h2>✅ How to check a geodetic engineer</h2>
+  ${steps([["Ask for the PRC license number","","Check it at PRC's online verification (online.prc.gov.ph)."],["Check professional membership","Geodetic Engineers of the Philippines (GEP)"],["Ask for past work in your area","","Do they file survey returns with MENRE (BARMM) or DENR?"],["Get a written quotation","","Scope, total fee, approval costs, timeline, and deliverables (signed and sealed plan, technical description)."]])}
+  <div class="warn"><b>Red flags:</b> no PRC ID, plans signed by someone else, a title promised "in weeks", full payment upfront, offers to survey foreshore, mangrove or forest land for titling.</div></div>`,r:['ge-find','ge-need']},
+
+'ge-find':{t:"Where to find a GE",p:"ge",k:"surveying firm directory find",h:()=>`
+  <div class="box"><h2>🔎 Where to find a geodetic engineer</h2>
+  <div class="mini">
+    <div class="c"><span class="tag barmm">BARMM</span><h4>MENRE – Land Management Services</h4><p>Approves survey plans in BARMM. The Tawi-Tawi Provincial ENRE office can name surveyors who regularly file there. <a href="https://menre.bangsamoro.gov.ph" target="_blank" rel="noopener">Website</a></p></div>
+    <div class="c"><h4>GEP local chapter</h4><p>Geodetic Engineers of the Philippines can refer licensed members near you.</p></div>
+    <div class="c"><h4>Assessor / Engineering Office</h4><p>They work with local GEs on tax mapping.</p></div>
+    <div class="c"><span class="tag">Nationwide</span><h4>Firms with an online presence</h4><p>e.g. GeoTrek Land Surveyors, R.C. Tollo Surveying Services, Philsurv Geodetic Services. These are examples, not endorsements, so verify their license and coverage area.</p></div>
+  </div></div>
+  <div class="box"><h2 style="font-size:1.2rem">📒 My local directory</h2><p style="margin-top:0;color:var(--muted);font-size:.92rem">Save engineers you've verified or that your community recommends. Saved in this browser only.</p>
+  <div class="mini" id="myList"></div>
+  <form class="add" id="addForm">
+    <input name="name" placeholder="Name / firm *" required><input name="prc" placeholder="PRC license no.">
+    <input name="area" placeholder="Area served"><input name="contact" placeholder="Contact">
+    <input name="note" class="full" placeholder="Notes (services, fees, who recommended)">
+    <button class="btn full" type="submit">Add to my directory</button></form></div>`,r:['ge-verify','ge'],after:initDirectory},
+
+/* ---------- AGENCIES ---------- */
+agencies:{t:"Offices & agencies",p:"home",h:()=>`
+  <p class="q">Which office handles what?</p>
+  <input type="search" id="agS" placeholder="Search: title, survey, tenant, heirs, free lawyer…">
+  <div class="chips" id="agF">
+    <button class="chip on" data-f="all">All</button><button class="chip" data-f="settle">Disputes</button>
+    <button class="chip" data-f="title">Titling &amp; records</button><button class="chip" data-f="legal">Legal aid</button><button class="chip" data-f="barmm">BARMM</button>
+  </div><div id="agList"></div>`,r:['barangay','pao','court'],after:initAgencies},
+
+barangay:{t:"Barangay conciliation",p:"agencies",k:"katarungang pambarangay lupon certificate to file action",h:()=>`
+  <div class="box"><h2>🤝 Barangay conciliation (Katarungang Pambarangay)</h2>
+  <p>For disputes between people living in the same city or municipality, you usually <b>must</b> go to the barangay before filing in court.</p>
+  ${steps([["File a complaint with the Punong Barangay","Barangay Hall","Small filing fee."],["Mediation","Punong Barangay","Within 15 days."],["Conciliation by the Pangkat","Pangkat ng Tagapagkasundo","If mediation fails."],["Settlement, or a Certificate to File Action",""]])}
+  <h3>Exceptions (no barangay step needed)</h3><p>One party is the government, the parties live in different cities or municipalities that don't adjoin, urgent court action is needed (for example, an injunction), or the offense carries a penalty over 1 year.</p>
+  <span class="law">RA 7160 (Local Government Code), Secs. 399–422</span></div>`,r:['court','pb-boundary','pao']},
+
+court:{t:"Which court?",p:"agencies",k:"court jurisdiction mtc rtc assessed value",h:()=>`
+  <div class="box"><h2>⚖️ Which court hears my land case?</h2>
+  <div class="tw"><table><tr><th>Case</th><th>Court</th></tr>
+  <tr><td>Ejectment (forcible entry, unlawful detainer)</td><td>MTC / MCTC, always</td></tr>
+  <tr><td>Title or possession, assessed value ₱400,000 or less</td><td>MTC / MCTC</td></tr>
+  <tr><td>Title or possession, assessed value over ₱400,000</td><td>Regional Trial Court</td></tr>
+  <tr><td>Land registration, annulment of title, partition</td><td>Regional Trial Court</td></tr>
+  <tr><td>Inheritance and property among Muslims</td><td>Shari'a Circuit / District Court</td></tr>
+  <tr><td>Agrarian disputes</td><td>DARAB / BARMM counterpart</td></tr></table></div>
+  <span class="law">RA 11576 · BP 129 · PD 1083</span></div>`,r:['barangay','pao','sharia']},
+
+pao:{t:"Free legal help",p:"agencies",k:"free lawyer pao ibp legal aid",h:()=>`
+  <div class="box"><h2>🧑‍⚖️ Can't afford a lawyer?</h2>
+  <div class="mini">
+    <div class="c"><span class="tag free">Free</span><h4>Public Attorney's Office (PAO)</h4><p>Free advice, documents and court representation for qualified indigent clients. Bring proof of income (e.g., a certificate of indigency from the barangay or a tax exemption certificate).</p></div>
+    <div class="c"><span class="tag free">Free</span><h4>IBP Legal Aid</h4><p>Integrated Bar of the Philippines chapters offer free consultations.</p></div>
+    <div class="c"><span class="tag free">Free</span><h4>Law school legal aid clinics</h4><p>Supervised law students help with advice and documents.</p></div>
+  </div></div>`,r:['barangay','court']},
+
+sharia:{t:"Shari'a courts",p:"agencies",k:"sharia muslim pd 1083 inheritance",h:()=>`
+  <div class="box"><h2>☪️ Shari'a courts and Muslim property matters</h2>
+  <p>Under PD 1083 (Code of Muslim Personal Laws), succession and many family property matters among Muslims follow Islamic law.</p>
+  <div class="mini">
+    <div class="c"><h4>Shari'a Circuit Court</h4><p>Family disputes and settlement of smaller estates.</p></div>
+    <div class="c"><h4>Shari'a District Court</h4><p>Settlement of estates of Muslims, and property actions among Muslims.</p></div>
+    <div class="c"><h4>Agama Arbitration Council</h4><p>Amicable settlement of certain family disputes.</p></div>
+  </div><span class="law">PD 1083 · RA 11054 (Bangsamoro Organic Law)</span></div>`,r:['pb-heirs','reg-inherit','court']},
+
+/* ---------- LEARN ---------- */
+learn:{t:"FAQs",p:"home",h:()=>`
+  <p class="q">What would you like to know?</p>
+  <div class="opts">
+    ${opt('tax-dec','🧾','Is a tax declaration proof of ownership?','')}
+    ${opt('barangay','🤝','Do I need to go to the barangay first?','')}
+    ${opt('court','⚖️','Which court hears my case?','')}
+    ${opt('lost-title','📄','I lost my title. What now?','')}
+    ${opt('pb-coastal','🌊','Can I title land along the shore?','')}
+    ${opt('pao','🧑‍⚖️','Where can I get a free lawyer?','')}
+    ${opt('fees','💰','How much does a transfer cost?','')}
+    ${opt('ge-need','📐','When do I need a geodetic engineer?','')}
+  </div>`,r:['problem','register']},
+
+'tax-dec':{t:"Tax declaration vs title",p:"learn",k:"tax declaration ownership proof",h:()=>`
+  <div class="box"><h2>🧾 Tax declaration vs. title</h2>
+  <div class="mini">
+    <div class="c"><h4>Tax declaration</h4><p>Issued by the Assessor for tax purposes. It shows a <b>claim</b> and possession, and is good supporting evidence.</p></div>
+    <div class="c"><h4>Torrens title (OCT/TCT)</h4><p>Issued through the Registry of Deeds. <b>Conclusive</b> proof of ownership, and generally cannot be lost through adverse possession.</p></div>
+  </div>
+  <p>Declarations and tax receipts kept over many years are what help you get a title later.</p></div>`,r:['reg-untitled','reg-short','check-title']},
+
+'lost-title':{t:"Lost title",p:"learn",k:"lost title owner's duplicate affidavit of loss",h:()=>`
+  <div class="box"><h2>📄 Lost owner's duplicate title</h2>
+  ${steps([["Execute an Affidavit of Loss","Notary public"],["Register the affidavit","Registry of Deeds","This flags the title against fraudulent use."],["File a petition for a new owner's duplicate","Regional Trial Court","PD 1529 Sec. 109."],["Get the new duplicate issued","Registry of Deeds"]])}
+  <div class="note">If the <b>original</b> at the Registry of Deeds was destroyed (fire, flood), the process is called <b>reconstitution</b> under RA 26 or RA 6732.</div></div>`,r:['pb-fake','check-title','pao']}
+};
+
+/* Agencies data */
+const AG=[
+ {n:"Barangay Lupong Tagapamayapa",c:["settle"],free:1,d:"First stop for most disputes between residents of the same city or municipality. Issues the Certificate to File Action.",go:"barangay",k:"neighbor boundary mediation"},
+ {n:"Registry of Deeds / LRA",c:["title"],d:"Titles, certified true copies, registration of sales, adverse claims. LRA eSerbisyo offers online CTC requests.",go:"check-title",k:"title tct oct copy"},
+ {n:"MENRE – Land Management Services",c:["title","barmm"],barmm:1,d:"BARMM's land office: A&D certification, survey approval, free patents, foreshore leases. Visit the Tawi-Tawi PENRE office.",go:"reg-untitled",k:"survey patent foreshore denr"},
+ {n:"DENR – CENRO / PENRO / LMB",c:["title"],d:"Same functions for areas outside BARMM.",go:"reg-untitled",k:"survey patent"},
+ {n:"Assessor's Office",c:["title"],d:"Tax declarations, tax maps and ownership history.",go:"tax-dec",k:"tax declaration"},
+ {n:"Treasurer's Office",c:["title"],d:"Real property tax, transfer tax and tax clearance.",go:"fees",k:"tax clearance"},
+ {n:"Bureau of Internal Revenue (BIR)",c:["title"],d:"Capital gains, documentary stamp and estate taxes, and the eCAR.",go:"fees",k:"tax ecar estate"},
+ {n:"Public Attorney's Office (PAO)",c:["legal"],free:1,d:"Free lawyers for qualified indigent clients.",go:"pao",k:"free lawyer"},
+ {n:"IBP Legal Aid / Law clinics",c:["legal"],free:1,d:"Free legal consultations.",go:"pao",k:"free lawyer"},
+ {n:"Shari'a Courts & Agama Arbitration Council",c:["settle","legal","barmm"],barmm:1,d:"Inheritance and property disputes among Muslims under PD 1083.",go:"sharia",k:"muslim inheritance"},
+ {n:"MAFAR (BARMM) / DAR",c:["settle","title","barmm"],barmm:1,d:"Agrarian reform, CLOAs and tenant disputes.",go:"pb-farm",k:"farm tenant cloa"},
+ {n:"MIPA (BARMM) / NCIP",c:["settle","title","barmm"],barmm:1,d:"Ancestral domain claims (CADT/CALT) and IP land disputes.",go:"pb-ancestral",k:"ancestral ip"},
+ {n:"DHSUD / HSAC",c:["settle"],d:"Complaints against subdivision and condo developers.",go:"pb-developer",k:"developer subdivision"},
+ {n:"MTC / RTC",c:["settle","legal"],d:"Courts for ejectment, ownership, registration and partition cases.",go:"court",k:"court case"},
+ {n:"NBI / PNP",c:["legal"],d:"Report forged deeds, fake titles and land fraud.",go:"pb-fake",k:"fraud fake"}
+];
+
+/* ===================== ROUTER ===================== */
+function go(id){ if(!V[id]) id='home'; if(location.hash.slice(1)!==id) location.hash=id; else render(id); }
+window.addEventListener('hashchange',()=>render(location.hash.slice(1)||'home'));
+
+function trail(id){const a=[];let c=id;while(c&&V[c]){a.unshift(c);c=V[c].p;}return a;}
+
+function render(id){
+  if(!V[id]) id='home';
+  const v=V[id], tr=trail(id);
+  document.getElementById('crumbs').innerHTML = id==='home'?'':
+    `<button class="back" onclick="history.length>1?history.back():go('${v.p||'home'}')">← Back</button>`+
+    tr.map((t,i)=>i<tr.length-1?`<button onclick="go('${t}')">${V[t].t}</button> ›`:`<span>${V[t].t}</span>`).join(' ');
+  let html=v.h();
+  if(v.tip) html+=`<div class="tip"><span>💡</span><span><b>Did you know?</b> ${v.tip}</span></div>`;
+  if(v.r&&v.r.length) html+=`<div class="related"><h3>You might also want to know</h3><div class="sugs">`+
+    v.r.filter(x=>V[x]).map(x=>`<button class="sug" onclick="go('${x}')">${question(x)}</button>`).join('')+`</div></div>`;
+  if(id!=='home') html+=`<div class="related"><div class="sugs"><button class="sug" onclick="go('home')">🏠 Start over: what else are you up to?</button></div></div>`;
+  const el=document.getElementById('view'); el.innerHTML=html; el.style.animation='none'; el.offsetHeight; el.style.animation='';
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(v.after) v.after();
+  document.title=(id==='home'?'':v.t+' · ')+'LupaHelp';
+}
+
+/* Friendly question text for suggestions */
+const Q={barangay:"Do I need to go to the barangay first?",court:"Which court will hear my case?",pao:"Where can I get a free lawyer?",
+ 'ge-need':"Do I need a geodetic engineer for this?",'ge-verify':"How do I check if a GE is legit?",'ge-find':"Where can I find a geodetic engineer?",ge:"What kind of survey do I need?",
+ 'check-title':"How do I check if a title is real?",buying:"What should I check before buying land?",fees:"How much are the taxes and fees?",
+ checklist:"What documents should I prepare?",'tax-dec':"Is a tax declaration proof of ownership?",'reg-untitled':"How do I title untitled land?",
+ 'reg-inherit':"How do I transfer inherited land?",'reg-buy':"How do I transfer a title to my name?",'reg-court':"What if I need to go to court to get a title?",
+ sharia:"How do Shari'a courts handle property?",'pb-heirs':"What if the heirs can't agree?",'pb-fake':"What if the title is fake?",
+ 'pb-occupant':"What if someone refuses to leave?",'pb-boundary':"What if my neighbor is on my land?",'pb-farm':"What about farm and tenant disputes?",
+ 'pb-ancestral':"What about ancestral domain claims?",agencies:"Which office handles what?",problem:"Having a property problem?",register:"Want to register your land?",'pb-coastal':"Can coastal land be titled?"};
+const question=id=>Q[id]||V[id].t;
+
+/* Home search */
+function homeSearch(q){
+  const out=document.getElementById('homeResults'); q=q.toLowerCase().trim();
+  if(q.length<2){out.innerHTML='';return;}
+  const hits=Object.entries(V).filter(([id,v])=>id!=='home'&&(v.t+' '+(v.k||'')+' '+(Q[id]||'')).toLowerCase().includes(q)).slice(0,6);
+  out.innerHTML=hits.length?hits.map(([id])=>`<button class="sug" onclick="go('${id}')">${question(id)}</button>`).join(''):'<small style="color:var(--muted)">No match yet. Try another word, or choose an option above.</small>';
+}
+
+/* ===================== WIDGETS ===================== */
+function initAgencies(){
+  let f='all'; const s=document.getElementById('agS'), list=document.getElementById('agList');
+  const draw=()=>{const q=s.value.toLowerCase();
+    const hits=AG.filter(a=>(f==='all'||a.c.includes(f))&&(a.n+a.d+a.k).toLowerCase().includes(q));
+    list.innerHTML=hits.length?'<div class="mini">'+hits.map(a=>`<div class="c">${a.barmm?'<span class="tag barmm">BARMM</span>':''}${a.free?'<span class="tag free">Free</span>':''}<h4>${a.n}</h4><p>${a.d}</p><button class="del" style="color:var(--teal)" onclick="go('${a.go}')">Learn more →</button></div>`).join('')+'</div>':'<p style="color:var(--muted)">No match. Try another word.</p>';};
+  document.getElementById('agF').onclick=e=>{if(!e.target.dataset.f)return;document.querySelectorAll('#agF .chip').forEach(c=>c.classList.remove('on'));e.target.classList.add('on');f=e.target.dataset.f;draw();};
+  s.oninput=draw; draw();
+}
+
+const CK=["Valid government IDs","Certified true copy of the title (or certification of no title)","Latest tax declaration","Real property tax receipts / tax clearance","Approved survey plan &amp; technical description","Notarized deed (sale, donation or settlement)","Marriage certificate / spousal consent","Death certificate &amp; proof of heirship (inherited land)","BIR eCAR and tax receipts","Transfer tax receipt","Affidavits of 2 disinterested persons (free patent)","A&amp;D land classification certification (untitled land)"];
+function initChecklist(){
+  const ck=document.getElementById('ck'), sv=store.get('lupa_ck',[]);
+  ck.innerHTML=CK.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${sv.includes(i)?'checked':''}><span>${t}</span></label>`).join('');
+  const upd=()=>{const on=[...ck.querySelectorAll('input:checked')].map(x=>+x.dataset.i);store.set('lupa_ck',on);const p=Math.round(on.length/CK.length*100);
+    document.getElementById('bar').style.width=p+'%';document.getElementById('pct').textContent=`${p}% ready (${on.length} of ${CK.length})`;};
+  ck.onchange=upd; upd();
+}
+
+function initDirectory(){
+  const el=document.getElementById('myList');
+  const draw=()=>{const l=store.get('lupa_ge',[]);
+    el.innerHTML=l.length?l.map((g,i)=>`<div class="c">${g.area?`<span class="tag">${esc(g.area)}</span>`:''}<h4>${esc(g.name)}</h4>${g.prc?`<p><b>PRC:</b> ${esc(g.prc)}</p>`:'<p style="color:var(--muted)">PRC not yet verified</p>'}${g.contact?`<p>${esc(g.contact)}</p>`:''}${g.note?`<p>${esc(g.note)}</p>`:''}<button class="del" data-i="${i}">Remove</button></div>`).join(''):'<p style="color:var(--muted);margin:0">No entries yet.</p>';};
+  el.onclick=e=>{if(e.target.dataset.i!==undefined){const l=store.get('lupa_ge',[]);l.splice(+e.target.dataset.i,1);store.set('lupa_ge',l);draw();}};
+  document.getElementById('addForm').onsubmit=e=>{e.preventDefault();const l=store.get('lupa_ge',[]);l.push(Object.fromEntries(new FormData(e.target)));store.set('lupa_ge',l);e.target.reset();draw();};
+  draw();
+}
+
+function surveyView(title,what,docs,tipText){
+  return `<div class="box"><h2>${title}</h2><p>${what}</p><h3>What to bring</h3><ul>${docs.map(d=>`<li>${d}</li>`).join('')}</ul><div class="note">💡 ${tipText}</div></div>`;
+}
+/* related links for survey views */
+['ge-relocation','ge-titling','ge-subdivide','ge-dispute'].forEach(id=>V[id].r=['ge-find','ge-verify',{'ge-relocation':'pb-boundary','ge-titling':'reg-untitled','ge-subdivide':'reg-inherit','ge-dispute':'barangay'}[id]]);
+
+render(location.hash.slice(1)||'home');
+</script>
+</body>
+</html>
+Displaying lupa-guide—by Jainal.html.
